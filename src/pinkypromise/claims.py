@@ -1,0 +1,1 @@
+from pydanitc import BaseModel, ConfigDict
