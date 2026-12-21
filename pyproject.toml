@@ -1,7 +1,7 @@
 [project]
-name = "pinkypromise"
-version = "0.1.0"
-description = "Add your description here"
+name = "pinkypromise-ai"
+version = "0.0.1"
+description = "Work in progress: verify AI agent claims against real records."
 readme = "README.md"
 authors = [
     { name = "Abhinav Sood", email = "sood1abhinav@gmail.com" }
@@ -16,6 +16,8 @@ dependencies = [
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
+[tool.uv.build-backend]
+module-name = "pinkypromise"
 
 [dependency-groups]
 dev = [
