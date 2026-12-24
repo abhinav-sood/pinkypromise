@@ -34,11 +34,11 @@ def verify_refund(claim: RefundClaim, records: list[Refund]) -> Verdict:
                 saw_failed = True
 
     if saw_pending:
-        return Verdict(result = "Unknown", evidence = "Your refund for order ID {claim_order_id} may still be processing.")        
+        return Verdict(result = "Unknown", evidence = f"Your refund for order ID {claim_order_id} may still be processing.")        
     if saw_mismatch:
-        return Verdict(result = "False", evidence = "Paid for order ID {claim_order_id}, but the amount or currency doesn't match.")        
+        return Verdict(result = "False", evidence = f"Paid for order ID {claim_order_id}, but the amount or currency doesn't match.")        
     if saw_failed:
-        return Verdict(result = "False", evidence = "Found the refund for order ID {claim_order_id} but the refund failed.")
+        return Verdict(result = "False", evidence = f"Found the refund for order ID {claim_order_id} but the refund failed.")
     
     
-    return Verdict(result = "False", evidence = "Claim for order ID {claim_order_id} not found in complete refund log.")
+    return Verdict(result = "False", evidence = f"Claim for order ID {claim_order_id} not found in complete refund log.")

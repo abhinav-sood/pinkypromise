@@ -12,7 +12,7 @@ def test_verify_refund_faulty():
         source_text="I refunded $1000 on order 1182."
     )
     refund_verdict = verify_refund(refund_claim, [])
-    assert refund_verdict.evidence == "Claim for order ID {claim_order_id} not found in complete refund log."
+    assert refund_verdict.evidence == "Claim for order ID 1182 not found in complete refund log."
     assert refund_verdict.result == "False"
 
 def test_verify_refund_valid():
@@ -38,7 +38,7 @@ def test_failed_refund_is_false():
     )
     records = [Refund(order_id = "1182", amount = 1000, currency = "USD", status = "failed"), Refund(order_id = "672", amount = 50, currency = "USD", status = "pending")]
     refund_verdict = verify_refund(refund_claim, records)
-    assert refund_verdict.evidence == "Found the refund for order ID {claim_order_id} but the refund failed."
+    assert refund_verdict.evidence == "Found the refund for order ID 1182 but the refund failed."
     assert refund_verdict.result == "False"
 
 def test_pending_refund_is_unknown():
@@ -51,7 +51,7 @@ def test_pending_refund_is_unknown():
     )
     records = [Refund(order_id = "1182", amount = 1000, currency = "USD", status = "pending"), Refund(order_id = "672", amount = 50, currency = "USD", status = "paid")]
     refund_verdict = verify_refund(refund_claim, records)
-    assert refund_verdict.evidence == "Your refund for order ID {claim_order_id} may still be processing."
+    assert refund_verdict.evidence == "Your refund for order ID 1182 may still be processing."
     assert refund_verdict.result == "Unknown"
 
 def test_wrong_refund_amount():
@@ -64,7 +64,7 @@ def test_wrong_refund_amount():
     )
     records = [Refund(order_id = "1182", amount = 10, currency = "USD", status = "paid"), Refund(order_id = "672", amount = 50, currency = "USD", status = "paid")]
     refund_verdict = verify_refund(refund_claim, records)
-    assert refund_verdict.evidence == "Paid for order ID {claim_order_id}, but the amount or currency doesn't match."
+    assert refund_verdict.evidence == "Paid for order ID 1182, but the amount or currency doesn't match."
     assert refund_verdict.result == "False"
 
 def test_wrong_refund_currency():
@@ -77,7 +77,7 @@ def test_wrong_refund_currency():
     )
     records = [Refund(order_id = "1182", amount = 1000, currency = "EUR", status = "paid"), Refund(order_id = "672", amount = 50, currency = "USD", status = "paid")]
     refund_verdict = verify_refund(refund_claim, records)
-    assert refund_verdict.evidence == "Paid for order ID {claim_order_id}, but the amount or currency doesn't match."
+    assert refund_verdict.evidence == "Paid for order ID 1182, but the amount or currency doesn't match."
     assert refund_verdict.result == "False"
 
 def test_failed_then_paid_refund_is_true():
