@@ -95,3 +95,19 @@ def test_failed_then_paid_refund_is_true():
     refund_verdict = verify_refund(refund_claim, records)
     assert refund_verdict.result == "True"
     assert refund_verdict.evidence == "Refund for order ID 1182 found in log."
+
+def test_pending_beats_mismatch():
+    refund_claim = RefundClaim(
+        action="refund_sent",
+        amount=1000,
+        currency="USD",
+        order_id="1182",
+        source_text="I refunded $1000 on order 1182.",
+    )
+    records = [
+        Refund(order_id="1182", amount=4, currency="USD", status="paid"),
+        Refund(order_id="1182", amount=1000, currency="USD", status="pending"),
+    ]
+    refund_verdict = verify_refund(refund_claim, records)
+    assert refund_verdict.result == "Unknown"
+    assert refund_verdict.evidence == "Your refund for order ID 1182 may still be processing."
