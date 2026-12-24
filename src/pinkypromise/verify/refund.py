@@ -1,8 +1,10 @@
-from typing import Literal
+from typing import List, Literal
 import decimal
 
 from pydantic import BaseModel, Field
 from pydantic_extra_types.currency_code import Currency
+
+from pinkypromise.claims import RefundClaim
 
 
 
@@ -15,3 +17,11 @@ class Refund(BaseModel):
 class Verdict(BaseModel):
     result: Literal["True", "False", "Unknown"]
     evidence: str
+
+def verify_refund(claim: RefundClaim, records: List[Refund]) -> Verdict:
+    claim_order_id = claim.order_id
+    for record in records:
+        if record.order_id == claim_order_id:
+            return Verdict(result = "True", evidence = "Refund found in logs")
+    return Verdict(result = "False", evidence = "Claim not found in complete refund log")
+    
