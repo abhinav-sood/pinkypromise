@@ -1,11 +1,10 @@
-from typing import List, Literal
 import decimal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 from pydantic_extra_types.currency_code import Currency
 
 from pinkypromise.claims import RefundClaim
-
 
 
 class Refund(BaseModel):
@@ -18,15 +17,29 @@ class Verdict(BaseModel):
     result: Literal["True", "False", "Unknown"]
     evidence: str
 
-def verify_refund(claim: RefundClaim, records: List[Refund]) -> Verdict:
+def verify_refund(claim: RefundClaim, records: list[Refund]) -> Verdict:
+    saw_pending = False
+    saw_failed = False
+    saw_mismatch = False
     claim_order_id = claim.order_id
     for record in records:
         if record.order_id == claim_order_id:
-            if record.status == "paid":
+            if record.status == "paid" and record.amount == claim.amount and record.currency == claim.currency:
                 return Verdict(result = "True", evidence = "Refund found in log.")
-            elif record.status == "pending":
-                return Verdict(result = "Unknown", evidence="Your refund may still be processing.")
-            else:
-                return Verdict(result = "False", evidence = "Record found but the refund failed.")
-    return Verdict(result = "False", evidence = "Claim not found in complete refund log.")
+            elif record.status == "paid":
+                saw_mismatch = True
+            if record.status == "pending":
+                saw_pending = True
+            if record.status == "failed":
+                saw_failed = True
+
+            
+    if saw_mismatch:
+        return Verdict(result = "False", evidence = "Paid, but the amount or currency doesn't match.")        
+    if saw_pending:
+         return Verdict(result = "Unknown", evidence = "Your refund may still be processing.")
+    if saw_failed:
+        return Verdict(result = "False", evidence = "Found but the refund failed.")
     
+    
+    return Verdict(result = "False", evidence = "Claim not found in complete refund log.")
