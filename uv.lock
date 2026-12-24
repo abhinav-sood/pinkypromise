@@ -302,8 +302,8 @@ wheels = [
 ]
 
 [[package]]
-name = "pinkypromise"
-version = "0.1.0"
+name = "pinkypromise-ai"
+version = "0.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "pycountry" },
