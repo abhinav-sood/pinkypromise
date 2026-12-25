@@ -57,7 +57,7 @@ def _extract_from_sentence(text: str) -> list[RefundClaim]:
     amounts = [parse_money(m.group()) for m in MONEY.finditer(text)]
     order_ids = [m.group("order_id") for m in ORDER_ID.finditer(text)]
 
-    # One order: take the first amount. Several: each needs its own amount.
+    
     if len(order_ids) > 1 and len(order_ids) != len(amounts):
         return []
 
