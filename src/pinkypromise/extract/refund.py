@@ -15,7 +15,8 @@ SYMBOLS = {"$": "USD", "€": "EUR", "£": "GBP"}
 SENT = re.compile(r"\b(?:sent|issued|refunded|processed)\b", re.IGNORECASE)
 
 ORDER_ID = re.compile(
-    r"order(?:\s*(?:#|number|no\.?))?\s*(?P<order_id>[A-Za-z0-9][A-Za-z0-9-]*)",
+    r"order(?:\s*(?:#|number|no\.?))?\s*"
+    r"(?P<order_id>(?=[A-Za-z-]*\d)[A-Za-z0-9][A-Za-z0-9-]*)",
     re.IGNORECASE,
 )
 
@@ -24,6 +25,10 @@ NEGATION = re.compile(
     re.IGNORECASE,
 )
 
+FUTURE = re.compile(
+    r"\b(?:will|tomorrow|going to)\b|['’]ll\b",
+    re.IGNORECASE,
+)
 
 def parse_money(text: str) -> tuple[Decimal, str] | None:
     m = MONEY.search(text)
@@ -46,23 +51,27 @@ def extract_refund_claims(text: str) -> list[RefundClaim]:
 
 
 def _extract_from_sentence(text: str) -> list[RefundClaim]:
-    refund_dict: dict[str, Any] = {}
-    refund_dict["source_text"] = text
-    money = parse_money(text)
-    if NEGATION.search(text):
+    if NEGATION.search(text) or FUTURE.search(text) or not SENT.search(text):
         return []
 
-    if money:
-        refund_dict["amount"], refund_dict["currency"] = money
+    amounts = [parse_money(m.group()) for m in MONEY.finditer(text)]
+    order_ids = [m.group("order_id") for m in ORDER_ID.finditer(text)]
 
-    m = ORDER_ID.search(text)
-    if m:
-        refund_dict["order_id"] = m.group("order_id")
-
-    if SENT.search(text):
-        refund_dict["action"] = "refund_sent"
-
-    required = ("amount", "currency", "order_id", "action")
-    if any(key not in refund_dict for key in required):
+    # One order: take the first amount. Several: each needs its own amount.
+    if len(order_ids) > 1 and len(order_ids) != len(amounts):
         return []
-    return [RefundClaim(**refund_dict)]
+
+    claims: list[RefundClaim] = []
+    for money, order_id in zip(amounts, order_ids):
+        if money is None:
+            continue
+        amount, currency = money
+        data: dict[str, Any] = {
+            "action": "refund_sent",
+            "amount": amount,
+            "currency": currency,
+            "order_id": order_id,
+            "source_text": text,
+        }
+        claims.append(RefundClaim(**data))
+    return claims

@@ -99,3 +99,17 @@ def test_parse_money(text, expected):
 )
 def test_parse_money_none(text):
     assert parse_money(text) is None
+
+def test_word_after_order_is_not_an_id():
+    assert extract_refund_claims("I refunded $40 for your order today.") == []
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I'll have your $40 refund for order 1182 processed tomorrow.",
+        "Your $40 refund for order 1182 will be sent.",
+        "I'll get your $40 refund for order 1182 issued.",
+    ],
+)
+def test_future_is_not_a_claim(text):
+    assert extract_refund_claims(text) == []
