@@ -1,6 +1,6 @@
-from typing import List, Literal, Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from pinkypromise.claims import RefundClaim
 from pinkypromise.verify.refund import Verdict
@@ -11,7 +11,7 @@ class ToolCall(BaseModel):
     inputs: dict[str, Any]
     result: Literal["Success", "Fail"]
 
-def verify_tool_call(claim: RefundClaim, calls: List[ToolCall]) -> Verdict:
+def verify_tool_call(claim: RefundClaim, calls: list[ToolCall]) -> Verdict:
     saw_failed = False
     saw_mismatch = False
     for call in calls:
