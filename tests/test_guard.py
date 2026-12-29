@@ -1,6 +1,5 @@
-from pinkypromise.guard import guard
+from pinkypromise.guard import guard, safe_reply
 from pinkypromise.verify.refund import Refund
-from pinkypromise.guard import safe_reply
 
 
 def test_true_claim():
