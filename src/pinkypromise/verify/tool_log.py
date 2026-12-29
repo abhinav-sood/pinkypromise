@@ -16,17 +16,17 @@ def verify_tool_call(claim: RefundClaim, calls: List[ToolCall]) -> Verdict:
     saw_mismatch = False
     for call in calls:
         if call.tool_name == "refund_tool" and call.inputs.get("order_id") == claim.order_id:
-            if call.result == "Success" and call.inputs.get("amount") == claim.amount:
-                return Verdict(result = "True", evidence = "Tool call matches the refund claim.")
+            if call.result == "Success" and call.inputs.get("amount") == claim.amount and call.inputs.get("currency") == claim.currency:
+                return Verdict(result = "True", evidence = "Tool call supports the claim.")
             elif call.result == "Success":
                 saw_mismatch = True
             else:
                 saw_failed = True
     if saw_mismatch:
-        return Verdict(result = "False", evidence = "Mismatched amount.")
+        return Verdict(result = "False", evidence = "Tool call does not match the claim.")
     if saw_failed:
-        return Verdict(result = "False", evidence = "Tool call failed.")
+        return Verdict(result = "False", evidence = "Tool call did not succeed.")
     else:
-        return Verdict(result = "False", evidence = "The corresponding tool was never called.")
+        return Verdict(result = "False", evidence = "No matching tool call found.")
             
         
